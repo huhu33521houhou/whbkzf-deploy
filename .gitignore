@@ -1,0 +1,46 @@
+# ============================================
+# WordPress 部署 - Git 忽略规则
+# ============================================
+
+# 环境文件（含密码，绝不提交）
+.env
+.env.local
+.env.production
+
+# WordPress 核心（由 setup.sh 下载，不入 Git）
+wp-admin/
+wp-includes/
+wp-config.php
+wp-config-sample.php
+index.php
+wp-*.php
+xmlrpc.php
+license.txt
+readme.html
+
+# 上传文件（太大不入 Git，单独 SCP 传输）
+uploads/
+
+# 日志
+*.log
+logs/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker 数据（不提交）
+mysql/data/
+
+# 备份文件
+*.sql.gz
+*.tar.gz
+*.bak
+*.zip

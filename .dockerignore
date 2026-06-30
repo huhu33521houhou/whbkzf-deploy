@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+*.md
+scripts/
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 只保留主题文件给 Docker 构建上下文
+!theme/

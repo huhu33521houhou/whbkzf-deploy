@@ -1,0 +1,73 @@
+version: "3.8"
+
+services:
+  # ----------------------------------------
+  # Nginx - Web 服务器 / 反向代理
+  # ----------------------------------------
+  nginx:
+    image: nginx:1.23
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${WP_ROOT:-/data/www/whbkzf}:/var/www/html:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ${DATA_DIR:-/data}/nginx/logs:/var/log/nginx
+      - ${DATA_DIR:-/data}/cert:/etc/nginx/cert:ro
+    depends_on:
+      - php-fpm
+    networks:
+      - wp-net
+
+  # ----------------------------------------
+  # PHP-FPM - 自定义镜像，预装所有 WordPress 扩展
+  # ----------------------------------------
+  php-fpm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php-fpm
+    restart: always
+    volumes:
+      - ${WP_ROOT:-/data/www/whbkzf}:/var/www/html
+      - ./php/conf.d:/usr/local/etc/php/conf.d:ro
+    networks:
+      - wp-net
+
+  # ----------------------------------------
+  # MySQL 8.0 - 数据库
+  # ----------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ:-Asia/Shanghai}
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - wp-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  wp-net:
+    external: true
+
+volumes:
+  mysql_data:
+    external: true
